@@ -56,3 +56,15 @@ Recommended workflow: `list_accessible_customers`, `get_customer`, then lists an
 ## Upstream behaviour
 
 Calls go to `{GOOGLE_ADS_API_BASE_URL}/{GOOGLE_ADS_API_VERSION}/...` with `Authorization: Bearer`, `developer-token` (if set), `login-customer-id` (if set) and `User-Agent: google-ads-mcp-go/<version>`. Redirects are not followed. HTTP 429, 503 and `RESOURCE_TEMPORARILY_EXHAUSTED` are retried up to 3 attempts with exponential backoff. Errors are rendered with the Google Ads failure details and the `request-id` header.
+
+## Proxy
+
+Outgoing requests to `googleads.googleapis.com` and `oauth2.googleapis.com` (tokens) use the standard proxy variables:
+
+| Variable | Example |
+| --- | --- |
+| `HTTPS_PROXY` | `http://proxy:3128`, `http://user:pass@proxy:3128`, `socks5://user:pass@proxy:1080` |
+| `HTTP_PROXY` | used only for `http://` URLs, so it does not affect the API calls |
+| `NO_PROXY` | comma-separated hosts that bypass the proxy |
+
+Lowercase names (`https_proxy`, `no_proxy`) work too. Supported schemes: `http`, `https`, `socks5`, `socks5h`. With `socks5` the proxy resolves host names. The variables do not affect the server's own `--http` listener.

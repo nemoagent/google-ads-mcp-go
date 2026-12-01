@@ -56,3 +56,15 @@ Id клиентов нормализуются: `123-456-7890` превраща�
 ## Поведение при обращении к API
 
 Запросы идут на `{GOOGLE_ADS_API_BASE_URL}/{GOOGLE_ADS_API_VERSION}/...` с `Authorization: Bearer`, `developer-token` (если задан), `login-customer-id` (если задан) и `User-Agent: google-ads-mcp-go/<версия>`. Редиректы не выполняются. HTTP 429, 503 и `RESOURCE_TEMPORARILY_EXHAUSTED` повторяются до 3 попыток с экспоненциальной задержкой. Ошибки выводятся вместе с деталями Google Ads failure и заголовком `request-id`.
+
+## Прокси
+
+Исходящие запросы к `googleads.googleapis.com` и `oauth2.googleapis.com` (токены) идут через стандартные переменные прокси:
+
+| Переменная | Пример |
+| --- | --- |
+| `HTTPS_PROXY` | `http://proxy:3128`, `http://user:pass@proxy:3128`, `socks5://user:pass@proxy:1080` |
+| `HTTP_PROXY` | используется только для `http://`-адресов, на запросы к API не влияет |
+| `NO_PROXY` | хосты через запятую, которые идут мимо прокси |
+
+Имена в нижнем регистре (`https_proxy`, `no_proxy`) тоже работают. Поддерживаются схемы `http`, `https`, `socks5`, `socks5h`. При `socks5` имена хостов резолвит прокси. На собственный HTTP-сервер (`--http`) переменные не влияют.
