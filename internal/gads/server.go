@@ -211,7 +211,7 @@ func isErrorText(text string) bool {
 // AllTools lists every tool in registration order.
 func AllTools() []Tool {
 	var out []Tool
-	for _, group := range [][]Tool{accountTools, queryTools, listTools, reportTools} {
+	for _, group := range [][]Tool{accountTools, queryTools, listTools, reportTools, budgetTools, campaignTools, adGroupTools, adTools, keywordTools, conversionTools} {
 		out = append(out, group...)
 	}
 	return out
