@@ -1,1 +1,522 @@
-[]
+[
+ {
+  "name": "create_search_campaign",
+  "description": "Create a Search campaign in one atomic request: a budget (new from amount, or an existing budget_id), the campaign with bidding, network settings and optional geo targeting (Search campaigns do not support language targeting: ads match the language of the ad copy and landing pages). The campaign is created PAUSED and has no ad groups yet; add them with manage_ad_groups, create_responsive_search_ad and manage_keywords, then enable it with set_status. Budgets above GOOGLE_ADS_BUDGET_CEILING_USD need confirm_budget=true.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "customer_id": {
+     "type": "string",
+     "description": "10-digit Google Ads customer id (dashes allowed). Defaults to GOOGLE_ADS_CUSTOMER_ID."
+    },
+    "name": {
+     "type": "string",
+     "description": "Campaign name, unique in the account."
+    },
+    "amount": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Daily budget in account currency units (not micros). Above GOOGLE_ADS_BUDGET_CEILING_USD needs confirm_budget=true. Creates a new budget for the campaign."
+    },
+    "budget_name": {
+     "type": "string",
+     "description": "Name of the new budget. Default: '<name> budget'."
+    },
+    "delivery_method": {
+     "type": "string",
+     "description": "Budget delivery method. Default STANDARD.",
+     "enum": [
+      "STANDARD",
+      "ACCELERATED"
+     ]
+    },
+    "contains_eu_political_advertising": {
+     "type": "string",
+     "description": "EU political advertising declaration, required by Google for new campaigns. Use DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING unless the ads are EU political advertising.",
+     "enum": [
+      "CONTAINS_EU_POLITICAL_ADVERTISING",
+      "DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING"
+     ]
+    },
+    "start_date_time": {
+     "type": "string",
+     "description": "Start. yyyy-MM-dd or yyyy-MM-dd HH:mm:ss in the account time zone."
+    },
+    "end_date_time": {
+     "type": "string",
+     "description": "End. yyyy-MM-dd or yyyy-MM-dd HH:mm:ss in the account time zone. A bare date means the end of that day."
+    },
+    "geo_target_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Geo target constant ids to target, e.g. 2840 for the United States (look them up with search on geo_target_constant)."
+    },
+    "confirm_budget": {
+     "type": "boolean",
+     "description": "Confirm a budget above GOOGLE_ADS_BUDGET_CEILING_USD."
+    },
+    "budget_id": {
+     "type": "string",
+     "description": "Use this existing budget (digits) instead of amount."
+    },
+    "bidding_strategy": {
+     "type": "string",
+     "description": "Bidding strategy.",
+     "enum": [
+      "manual_cpc",
+      "maximize_clicks",
+      "maximize_conversions",
+      "target_cpa",
+      "maximize_conversion_value",
+      "target_roas"
+     ]
+    },
+    "target_cpa": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Target cost per acquisition in account currency units. Required for target_cpa, optional for maximize_conversions."
+    },
+    "target_roas": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Target return on ad spend as a ratio (4 = 400%). Required for target_roas, optional for maximize_conversion_value."
+    },
+    "cpc_bid_ceiling": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Maximum CPC in account currency units, only for maximize_clicks."
+    },
+    "target_search_network": {
+     "type": "boolean",
+     "default": true,
+     "description": "Also show ads on Google search partners."
+    },
+    "target_content_network": {
+     "type": "boolean",
+     "default": false,
+     "description": "Also show ads on the Display Network (Display Expansion)."
+    },
+    "validate_only": {
+     "type": "boolean",
+     "description": "Validate the request on the Google side without applying it."
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "contains_eu_political_advertising",
+    "bidding_strategy"
+   ]
+  }
+ },
+ {
+  "name": "create_performance_max_campaign",
+  "description": "Create a Performance Max campaign in one atomic request: its own budget, the campaign, an asset group with inline text assets (headlines, long headlines, descriptions, business name) and the image assets you reference. Images are NOT created here: upload them first with upload_image_asset and pass the asset ids. Created PAUSED. Budgets above GOOGLE_ADS_BUDGET_CEILING_USD need confirm_budget=true.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "customer_id": {
+     "type": "string",
+     "description": "10-digit Google Ads customer id (dashes allowed). Defaults to GOOGLE_ADS_CUSTOMER_ID."
+    },
+    "name": {
+     "type": "string",
+     "description": "Campaign name, unique in the account."
+    },
+    "amount": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Daily budget in account currency units (not micros). Above GOOGLE_ADS_BUDGET_CEILING_USD needs confirm_budget=true. Creates a new budget for the campaign."
+    },
+    "budget_name": {
+     "type": "string",
+     "description": "Name of the new budget. Default: '<name> budget'."
+    },
+    "delivery_method": {
+     "type": "string",
+     "description": "Budget delivery method. Default STANDARD.",
+     "enum": [
+      "STANDARD",
+      "ACCELERATED"
+     ]
+    },
+    "contains_eu_political_advertising": {
+     "type": "string",
+     "description": "EU political advertising declaration, required by Google for new campaigns. Use DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING unless the ads are EU political advertising.",
+     "enum": [
+      "CONTAINS_EU_POLITICAL_ADVERTISING",
+      "DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING"
+     ]
+    },
+    "start_date_time": {
+     "type": "string",
+     "description": "Start. yyyy-MM-dd or yyyy-MM-dd HH:mm:ss in the account time zone."
+    },
+    "end_date_time": {
+     "type": "string",
+     "description": "End. yyyy-MM-dd or yyyy-MM-dd HH:mm:ss in the account time zone. A bare date means the end of that day."
+    },
+    "geo_target_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Geo target constant ids to target, e.g. 2840 for the United States (look them up with search on geo_target_constant)."
+    },
+    "language_ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Language constant ids to target, e.g. 1000 for English (search language_constant)."
+    },
+    "confirm_budget": {
+     "type": "boolean",
+     "description": "Confirm a budget above GOOGLE_ADS_BUDGET_CEILING_USD."
+    },
+    "bidding_strategy": {
+     "type": "string",
+     "description": "Bidding strategy. Default maximize_conversions.",
+     "enum": [
+      "maximize_conversions",
+      "maximize_conversion_value"
+     ]
+    },
+    "target_cpa": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Target cost per acquisition in account currency units. Required for target_cpa, optional for maximize_conversions."
+    },
+    "target_roas": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Target return on ad spend as a ratio (4 = 400%). Required for target_roas, optional for maximize_conversion_value."
+    },
+    "asset_group_name": {
+     "type": "string",
+     "description": "Asset group name. Default: '<name> asset group'."
+    },
+    "final_urls": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Landing page URLs of the asset group (1-10).",
+     "minItems": 1,
+     "maxItems": 10
+    },
+    "headlines": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "3-15 unique headlines, up to 30 characters each.",
+     "minItems": 3,
+     "maxItems": 15
+    },
+    "long_headlines": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "1-5 unique long headlines, up to 90 characters each.",
+     "minItems": 1,
+     "maxItems": 5
+    },
+    "descriptions": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "2-5 unique descriptions, up to 90 characters each.",
+     "minItems": 2,
+     "maxItems": 5
+    },
+    "business_name": {
+     "type": "string",
+     "description": "Business name, up to 25 characters."
+    },
+    "marketing_image_assets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "1-20 existing landscape (1.91:1, min 600x314) image asset ids or resource names. Upload with upload_image_asset first.",
+     "minItems": 1,
+     "maxItems": 20
+    },
+    "square_marketing_image_assets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "1-20 existing square (1:1, min 300x300) image asset ids or resource names.",
+     "minItems": 1,
+     "maxItems": 20
+    },
+    "portrait_marketing_image_assets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Optional existing portrait (4:5) image asset ids or resource names (up to 20).",
+     "maxItems": 20
+    },
+    "logo_assets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "1-5 existing square (1:1, min 128x128) logo image asset ids or resource names.",
+     "minItems": 1,
+     "maxItems": 5
+    },
+    "landscape_logo_assets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Optional existing landscape logo (4:1) asset ids or resource names (up to 5).",
+     "maxItems": 5
+    },
+    "validate_only": {
+     "type": "boolean",
+     "description": "Validate the request on the Google side without applying it."
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "amount",
+    "contains_eu_political_advertising",
+    "final_urls",
+    "headlines",
+    "long_headlines",
+    "descriptions",
+    "business_name",
+    "marketing_image_assets",
+    "square_marketing_image_assets",
+    "logo_assets"
+   ]
+  }
+ },
+ {
+  "name": "upload_image_asset",
+  "description": "Create an image asset from a local JPEG, PNG or GIF file (up to 5120 KB) and return its resource name; pass the asset id to create_performance_max_campaign. Only local files are supported and the tool is disabled over the HTTP transport.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "customer_id": {
+     "type": "string",
+     "description": "10-digit Google Ads customer id (dashes allowed). Defaults to GOOGLE_ADS_CUSTOMER_ID."
+    },
+    "file_path": {
+     "type": "string",
+     "description": "Path of the image file on the machine running the MCP server."
+    },
+    "name": {
+     "type": "string",
+     "description": "Asset name. Default: the file name."
+    },
+    "validate_only": {
+     "type": "boolean",
+     "description": "Validate the request on the Google side without applying it."
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "file_path"
+   ]
+  }
+ },
+ {
+  "name": "update_campaign",
+  "description": "Update a campaign: name, start/end, network settings, EU political advertising declaration or bidding strategy. Changing bidding_strategy replaces the whole strategy with the given one and its targets. Change the budget amount with manage_budgets and the status with set_status.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "customer_id": {
+     "type": "string",
+     "description": "10-digit Google Ads customer id (dashes allowed). Defaults to GOOGLE_ADS_CUSTOMER_ID."
+    },
+    "campaign_id": {
+     "type": "string",
+     "description": "Campaign id (digits)."
+    },
+    "name": {
+     "type": "string",
+     "description": "New name."
+    },
+    "start_date_time": {
+     "type": "string",
+     "description": "Start. yyyy-MM-dd or yyyy-MM-dd HH:mm:ss in the account time zone."
+    },
+    "end_date_time": {
+     "type": "string",
+     "description": "End. yyyy-MM-dd or yyyy-MM-dd HH:mm:ss in the account time zone."
+    },
+    "contains_eu_political_advertising": {
+     "type": "string",
+     "description": "EU political advertising declaration, required by Google for new campaigns. Use DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING unless the ads are EU political advertising.",
+     "enum": [
+      "CONTAINS_EU_POLITICAL_ADVERTISING",
+      "DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING"
+     ]
+    },
+    "target_search_network": {
+     "type": "boolean",
+     "description": "Show ads on Google search partners."
+    },
+    "target_content_network": {
+     "type": "boolean",
+     "description": "Show ads on the Display Network."
+    },
+    "bidding_strategy": {
+     "type": "string",
+     "description": "Replace the bidding strategy.",
+     "enum": [
+      "manual_cpc",
+      "maximize_clicks",
+      "maximize_conversions",
+      "target_cpa",
+      "maximize_conversion_value",
+      "target_roas"
+     ]
+    },
+    "target_cpa": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Target cost per acquisition in account currency units. Required for target_cpa, optional for maximize_conversions."
+    },
+    "target_roas": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Target return on ad spend as a ratio (4 = 400%). Required for target_roas, optional for maximize_conversion_value."
+    },
+    "cpc_bid_ceiling": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Maximum CPC in account currency units, only for maximize_clicks."
+    },
+    "validate_only": {
+     "type": "boolean",
+     "description": "Validate the request on the Google side without applying it."
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "campaign_id"
+   ]
+  }
+ },
+ {
+  "name": "set_status",
+  "description": "Pause or enable a campaign, ad group, ad or keyword. ENABLED can start spending money: confirm with the user first. Entity ids: campaign_id; ad_group_id; ad needs ad_group_id and ad_id; keyword needs ad_group_id and criterion_id.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "customer_id": {
+     "type": "string",
+     "description": "10-digit Google Ads customer id (dashes allowed). Defaults to GOOGLE_ADS_CUSTOMER_ID."
+    },
+    "entity": {
+     "type": "string",
+     "description": "What to change.",
+     "enum": [
+      "campaign",
+      "ad_group",
+      "ad",
+      "keyword"
+     ]
+    },
+    "status": {
+     "type": "string",
+     "description": "New status.",
+     "enum": [
+      "ENABLED",
+      "PAUSED"
+     ]
+    },
+    "campaign_id": {
+     "type": "string",
+     "description": "Campaign id (entity=campaign)."
+    },
+    "ad_group_id": {
+     "type": "string",
+     "description": "Ad group id (ad_group, ad, keyword)."
+    },
+    "ad_id": {
+     "type": "string",
+     "description": "Ad id (entity=ad)."
+    },
+    "criterion_id": {
+     "type": "string",
+     "description": "Keyword criterion id (entity=keyword)."
+    },
+    "validate_only": {
+     "type": "boolean",
+     "description": "Validate the request on the Google side without applying it."
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "entity",
+    "status"
+   ]
+  }
+ },
+ {
+  "name": "remove_entity",
+  "description": "Remove a campaign, ad group, ad, keyword or budget. Removal sets status REMOVED and is irreversible: confirm with the user first. Entity ids: campaign_id; ad_group_id; ad needs ad_group_id and ad_id; keyword needs ad_group_id and criterion_id; budget_id.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "customer_id": {
+     "type": "string",
+     "description": "10-digit Google Ads customer id (dashes allowed). Defaults to GOOGLE_ADS_CUSTOMER_ID."
+    },
+    "entity": {
+     "type": "string",
+     "description": "What to remove.",
+     "enum": [
+      "campaign",
+      "ad_group",
+      "ad",
+      "keyword",
+      "budget"
+     ]
+    },
+    "campaign_id": {
+     "type": "string",
+     "description": "Campaign id (entity=campaign)."
+    },
+    "ad_group_id": {
+     "type": "string",
+     "description": "Ad group id (ad_group, ad, keyword)."
+    },
+    "ad_id": {
+     "type": "string",
+     "description": "Ad id (entity=ad)."
+    },
+    "criterion_id": {
+     "type": "string",
+     "description": "Keyword criterion id (entity=keyword)."
+    },
+    "budget_id": {
+     "type": "string",
+     "description": "Budget id (entity=budget)."
+    },
+    "validate_only": {
+     "type": "boolean",
+     "description": "Validate the request on the Google side without applying it."
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "entity"
+   ]
+  }
+ }
+]

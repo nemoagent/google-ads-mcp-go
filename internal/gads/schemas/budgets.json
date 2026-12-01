@@ -1,1 +1,62 @@
-[]
+[
+ {
+  "name": "manage_budgets",
+  "description": "Create, update or remove a campaign budget (amounts are daily, in account currency units). create makes a shared budget by default so several campaigns can use it; update changes amount, name or delivery method; remove sets the budget REMOVED (irreversible, only for unused budgets). Amounts above GOOGLE_ADS_BUDGET_CEILING_USD need confirm_budget=true.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "customer_id": {
+     "type": "string",
+     "description": "10-digit Google Ads customer id (dashes allowed). Defaults to GOOGLE_ADS_CUSTOMER_ID."
+    },
+    "action": {
+     "type": "string",
+     "description": "What to do.",
+     "enum": [
+      "create",
+      "update",
+      "remove"
+     ]
+    },
+    "budget_id": {
+     "type": "string",
+     "description": "Budget id (digits). Required for update and remove."
+    },
+    "name": {
+     "type": "string",
+     "description": "Budget name, unique in the account. Required for create."
+    },
+    "amount": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Daily budget in account currency units (not micros). Above GOOGLE_ADS_BUDGET_CEILING_USD needs confirm_budget=true."
+    },
+    "delivery_method": {
+     "type": "string",
+     "description": "Budget delivery method. Default STANDARD.",
+     "enum": [
+      "STANDARD",
+      "ACCELERATED"
+     ]
+    },
+    "explicitly_shared": {
+     "type": "boolean",
+     "default": true,
+     "description": "create only: true (default) makes a shared budget reusable by several campaigns; false makes a single-campaign budget."
+    },
+    "confirm_budget": {
+     "type": "boolean",
+     "description": "Confirm a budget above GOOGLE_ADS_BUDGET_CEILING_USD."
+    },
+    "validate_only": {
+     "type": "boolean",
+     "description": "Validate the request on the Google side without applying it."
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "action"
+   ]
+  }
+ }
+]
