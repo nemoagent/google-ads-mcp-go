@@ -190,7 +190,7 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		r.Body = io.NopCloser(bytes.NewReader(body))
 	}
-	s.mcp.ServeHTTP(w, r)
+	s.mcp.ServeHTTP(w, r.WithContext(gads.WithHTTP(r.Context())))
 }
 
 func (s *server) tooLarge(w http.ResponseWriter) {

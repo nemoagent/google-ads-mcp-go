@@ -9,13 +9,12 @@ import (
 	"testing"
 )
 
-var wantTools = []string{
-	"list_accessible_customers", "get_customer", "search", "get_fields",
-	"list_campaigns", "list_ad_groups", "list_ads", "list_keywords", "get_performance", "get_search_terms",
-}
+// wantToolCount is the total number of tools; update it when adding a tool.
+const wantToolCount = 22
 
-func TestToolsListOrderAndCount(t *testing.T) {
-	s, _ := newTestServer(Config{})
+func toolNames(t *testing.T, cfg Config) []string {
+	t.Helper()
+	s, _ := newTestServer(cfg)
 	res, err := connect(t, s).ListTools(context.Background(), nil)
 	if err != nil {
 		t.Fatal(err)
@@ -24,8 +23,26 @@ func TestToolsListOrderAndCount(t *testing.T) {
 	for _, tool := range res.Tools {
 		got = append(got, tool.Name)
 	}
-	if !reflect.DeepEqual(got, wantTools) {
-		t.Fatalf("tools = %v, want %v", got, wantTools)
+	return got
+}
+
+func TestToolsListOrderAndCount(t *testing.T) {
+	var want, readOnly []string
+	for _, tool := range AllTools() {
+		want = append(want, tool.Name)
+		if !tool.Writes {
+			readOnly = append(readOnly, tool.Name)
+		}
+	}
+	if len(want) != wantToolCount {
+		t.Fatalf("AllTools has %d tools, want %d", len(want), wantToolCount)
+	}
+	if got := toolNames(t, Config{}); !reflect.DeepEqual(got, want) {
+		t.Fatalf("tools = %v, want %v", got, want)
+	}
+	// Readonly mode hides every write tool and keeps the declared order.
+	if got := toolNames(t, Config{Readonly: true}); !reflect.DeepEqual(got, readOnly) {
+		t.Fatalf("readonly tools = %v, want %v", got, readOnly)
 	}
 }
 
@@ -58,8 +75,9 @@ func TestAnnotations(t *testing.T) {
 		t.Errorf("destructive tool: %+v", d)
 	}
 	for _, tool := range AllTools() {
-		if tool.Writes {
-			t.Errorf("%s: phase 1 has read tools only", tool.Name)
+		ann := s.annotations(tool)
+		if ann.ReadOnlyHint == tool.Writes || *ann.DestructiveHint != tool.Destructive {
+			t.Errorf("%s: annotations %+v do not match Writes=%v Destructive=%v", tool.Name, ann, tool.Writes, tool.Destructive)
 		}
 	}
 }

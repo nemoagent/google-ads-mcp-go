@@ -181,3 +181,21 @@ func TestMCPToolsOverHTTP(t *testing.T) {
 		t.Fatalf("result = %s", b)
 	}
 }
+
+// Local file uploads must be refused over HTTP: the handler context has to
+// carry the HTTP marker through the stateless streamable transport.
+func TestUploadImageAssetRejectedOverHTTP(t *testing.T) {
+	ts := newTestServer(t, gads.Config{CustomerID: "1234567890"}, Options{Token: "secret", AllowWrites: true})
+	cs := connect(t, ts.URL, map[string]string{"Authorization": "Bearer secret"})
+	res, err := cs.CallTool(context.Background(), &mcp.CallToolParams{
+		Name:      "upload_image_asset",
+		Arguments: map[string]any{"file_path": "/etc/hostname"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := json.Marshal(res.Content)
+	if !res.IsError || !strings.Contains(string(b), "disabled over HTTP") {
+		t.Fatalf("result = %s", b)
+	}
+}
