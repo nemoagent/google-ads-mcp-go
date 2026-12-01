@@ -1,1 +1,20 @@
-[]
+[
+ {
+  "name": "manage_ad_groups",
+  "description": "Create or update a Search ad group. create: SEARCH_STANDARD ad group in a campaign, always created PAUSED, optional default cpc_bid (used with manual CPC bidding). update: change name and/or cpc_bid (status changes go through set_status). Money is in account currency units. Use validate_only=true to check the request without applying it.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "customer_id": {"type": "string", "description": "10-digit Google Ads customer id (dashes allowed). Defaults to GOOGLE_ADS_CUSTOMER_ID."},
+    "action": {"type": "string", "enum": ["create", "update"], "description": "create a new ad group or update an existing one."},
+    "campaign_id": {"type": "string", "description": "Parent campaign id (digits). Required for create."},
+    "ad_group_id": {"type": "string", "description": "Ad group id (digits). Required for update."},
+    "name": {"type": "string", "description": "Ad group name, at most 255 characters, unique within the campaign. Required for create."},
+    "cpc_bid": {"type": "number", "exclusiveMinimum": 0, "description": "Default max CPC bid in account currency units (for example 1.25)."},
+    "validate_only": {"type": "boolean", "default": false, "description": "Validate the request without applying it."}
+   },
+   "required": ["action"],
+   "additionalProperties": false
+  }
+ }
+]

@@ -1,1 +1,68 @@
-[]
+[
+ {
+  "name": "create_responsive_search_ad",
+  "description": "Create a responsive search ad in an ad group, always PAUSED. Limits: 3 to 15 unique headlines (30 characters each), 2 to 4 unique descriptions (90 characters each), at least one final URL, optional path1/path2 (15 characters each, path2 needs path1). Headlines and descriptions are plain strings or {text, pinned_field} objects; pin only when needed, an unpinned asset does not serve in a position where another is pinned. Use validate_only=true to check the request without applying it.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "customer_id": {"type": "string", "description": "10-digit Google Ads customer id (dashes allowed). Defaults to GOOGLE_ADS_CUSTOMER_ID."},
+    "ad_group_id": {"type": "string", "description": "Ad group id (digits)."},
+    "final_urls": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "Landing page URLs starting with http:// or https:// (at most 2047 bytes each)."},
+    "headlines": {
+     "type": "array", "minItems": 3, "maxItems": 15,
+     "items": {"oneOf": [
+      {"type": "string", "maxLength": 30},
+      {"type": "object", "properties": {"text": {"type": "string", "maxLength": 30}, "pinned_field": {"type": "string", "enum": ["HEADLINE_1", "HEADLINE_2", "HEADLINE_3"]}}, "required": ["text"], "additionalProperties": false}
+     ]},
+     "description": "Headlines, each at most 30 characters, unique."
+    },
+    "descriptions": {
+     "type": "array", "minItems": 2, "maxItems": 4,
+     "items": {"oneOf": [
+      {"type": "string", "maxLength": 90},
+      {"type": "object", "properties": {"text": {"type": "string", "maxLength": 90}, "pinned_field": {"type": "string", "enum": ["DESCRIPTION_1", "DESCRIPTION_2"]}}, "required": ["text"], "additionalProperties": false}
+     ]},
+     "description": "Descriptions, each at most 90 characters, unique."
+    },
+    "path1": {"type": "string", "maxLength": 15, "description": "First display URL path, at most 15 characters."},
+    "path2": {"type": "string", "maxLength": 15, "description": "Second display URL path, at most 15 characters. Requires path1."},
+    "validate_only": {"type": "boolean", "default": false, "description": "Validate the request without applying it."}
+   },
+   "required": ["ad_group_id", "final_urls", "headlines", "descriptions"],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "update_responsive_search_ad",
+  "description": "Edit the text of an existing responsive search ad through ads:mutate. Pass only what changes. A passed headlines or descriptions list REPLACES the whole list, so send the complete list (same limits as create_responsive_search_ad). The ad may go back into policy review. Status changes go through set_status. Use validate_only=true to check the request without applying it.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "customer_id": {"type": "string", "description": "10-digit Google Ads customer id (dashes allowed). Defaults to GOOGLE_ADS_CUSTOMER_ID."},
+    "ad_id": {"type": "string", "description": "Ad id (digits), as returned by list_ads."},
+    "final_urls": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "New landing page URLs, replaces the existing ones."},
+    "headlines": {
+     "type": "array", "minItems": 3, "maxItems": 15,
+     "items": {"oneOf": [
+      {"type": "string", "maxLength": 30},
+      {"type": "object", "properties": {"text": {"type": "string", "maxLength": 30}, "pinned_field": {"type": "string", "enum": ["HEADLINE_1", "HEADLINE_2", "HEADLINE_3"]}}, "required": ["text"], "additionalProperties": false}
+     ]},
+     "description": "Complete new headline list, each at most 30 characters, unique."
+    },
+    "descriptions": {
+     "type": "array", "minItems": 2, "maxItems": 4,
+     "items": {"oneOf": [
+      {"type": "string", "maxLength": 90},
+      {"type": "object", "properties": {"text": {"type": "string", "maxLength": 90}, "pinned_field": {"type": "string", "enum": ["DESCRIPTION_1", "DESCRIPTION_2"]}}, "required": ["text"], "additionalProperties": false}
+     ]},
+     "description": "Complete new description list, each at most 90 characters, unique."
+    },
+    "path1": {"type": "string", "maxLength": 15, "description": "First display URL path; empty string clears it."},
+    "path2": {"type": "string", "maxLength": 15, "description": "Second display URL path; empty string clears it."},
+    "validate_only": {"type": "boolean", "default": false, "description": "Validate the request without applying it."}
+   },
+   "required": ["ad_id"],
+   "additionalProperties": false
+  }
+ }
+]
