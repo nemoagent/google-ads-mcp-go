@@ -1,5 +1,33 @@
 [
  {
+  "name": "manage_conversions",
+  "description": "Read-only conversion diagnostics. action=list_actions lists conversion actions (id, name, status, type, category, origin, primary_for_goal, counting_type, resource_name; REMOVED hidden unless status=REMOVED); use it to get the conversion_action id that upload_click_conversions needs. action=get_stats reports conversions, conversions_value, all_conversions, all_conversions_value broken down by conversion action (segments.conversion_action, segments.conversion_action_name) at customer, campaign or ad_group level; cost, clicks and impressions cannot be combined with this segment, and `conversions` counts only actions with include_in_conversions_metric. Default range LAST_30_DAYS. action=upload_summary shows offline conversion upload diagnostics (status, event counts, last_upload_date_time, alerts, daily_summaries): customer-level per upload client, or per conversion action when conversion_action_id is given.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "action": {"type": "string", "enum": ["list_actions", "get_stats", "upload_summary"], "description": "What to read."},
+    "customer_id": {"type": "string", "description": "10-digit Google Ads customer id (dashes allowed). Defaults to GOOGLE_ADS_CUSTOMER_ID."},
+    "status": {"type": "string", "enum": ["ENABLED", "HIDDEN", "REMOVED"], "description": "list_actions only: conversion action status. Default: every status except REMOVED."},
+    "level": {"type": "string", "enum": ["customer", "campaign", "ad_group"], "default": "campaign", "description": "get_stats only: entity level."},
+    "date_range": {
+     "type": "string",
+     "enum": ["TODAY", "YESTERDAY", "LAST_7_DAYS", "LAST_14_DAYS", "LAST_30_DAYS", "LAST_BUSINESS_WEEK", "THIS_WEEK_SUN_TODAY", "THIS_WEEK_MON_TODAY", "LAST_WEEK_SUN_SAT", "LAST_WEEK_MON_SUN", "THIS_MONTH", "LAST_MONTH"],
+     "default": "LAST_30_DAYS",
+     "description": "get_stats only: date range preset. Not combinable with start_date/end_date."
+    },
+    "start_date": {"type": "string", "description": "get_stats only: start date YYYY-MM-DD (account time zone). Requires end_date."},
+    "end_date": {"type": "string", "description": "get_stats only: end date YYYY-MM-DD, inclusive. Requires start_date."},
+    "segment_by_date": {"type": "boolean", "default": false, "description": "get_stats only: one row per day (adds segments.date)."},
+    "campaign_id": {"type": "string", "description": "get_stats only: only this campaign id (digits). Not available at customer level."},
+    "ad_group_id": {"type": "string", "description": "get_stats only: only this ad group id (digits). Only at ad_group level."},
+    "conversion_action_id": {"type": "string", "description": "get_stats: only this conversion action id (digits). upload_summary: per-conversion-action summary for this id instead of the customer-level one."},
+    "limit": {"type": "integer", "minimum": 1, "maximum": 10000, "default": 200, "description": "Maximum rows to return."}
+   },
+   "required": ["action"],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "upload_click_conversions",
   "description": "Upload offline click conversions (up to 2000 per call) for one conversion action. Each conversion needs at least one of gclid, gbraid, wbraid and a conversion_date_time like \"2026-06-01 14:30:00-04:00\" (time zone required, after the click). conversion_value is plain currency units, not micros. Sent with partialFailure=true: valid rows are processed and failed rows are listed in partial_failure_summary with their index. Click ids are user data and are never logged. Google restricts uploadClickConversions for new integrations (NotAllowlistedError.CUSTOMER_NOT_ALLOWLISTED_FOR_THIS_FEATURE); the Data Manager API replaces it for them. Use validate_only=true to check the request without applying it.",
   "inputSchema": {

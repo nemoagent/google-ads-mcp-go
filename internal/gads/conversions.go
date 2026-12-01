@@ -4,6 +4,7 @@ import (
 	"context"
 	"math"
 	"regexp"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 )
@@ -21,6 +22,7 @@ var (
 )
 
 var conversionTools = []Tool{
+	{Name: "manage_conversions", Handler: manageConversions},
 	{Name: "upload_click_conversions", Writes: true, Handler: uploadClickConversions},
 }
 
@@ -134,4 +136,140 @@ func uploadClickConversions(ctx context.Context, s *Server, a Args) (string, err
 	}
 	out["submitted"] = len(conversions)
 	return okTrimmed(withPartialFailure(out)), nil
+}
+
+// conversionStatuses are the ConversionActionStatus values a filter may use.
+var conversionStatuses = []string{"ENABLED", "HIDDEN", "REMOVED"}
+
+// conversionStatsMetrics are the only metrics compatible with
+// segments.conversion_action; clicks, cost, impressions and ctr are not.
+const conversionStatsMetrics = "metrics.conversions, metrics.conversions_value, metrics.all_conversions, metrics.all_conversions_value"
+
+const (
+	conversionActionFields = "conversion_action.id, conversion_action.name, conversion_action.status, conversion_action.type, " +
+		"conversion_action.category, conversion_action.origin, conversion_action.primary_for_goal, " +
+		"conversion_action.counting_type, conversion_action.resource_name"
+	uploadClientFields = "offline_conversion_upload_client_summary.resource_name, offline_conversion_upload_client_summary.client, " +
+		"offline_conversion_upload_client_summary.status, offline_conversion_upload_client_summary.total_event_count, " +
+		"offline_conversion_upload_client_summary.successful_event_count, offline_conversion_upload_client_summary.pending_event_count, " +
+		"offline_conversion_upload_client_summary.success_rate, offline_conversion_upload_client_summary.pending_rate, " +
+		"offline_conversion_upload_client_summary.last_upload_date_time, offline_conversion_upload_client_summary.alerts, " +
+		"offline_conversion_upload_client_summary.daily_summaries"
+	uploadActionFields = "offline_conversion_upload_conversion_action_summary.resource_name, offline_conversion_upload_conversion_action_summary.client, " +
+		"offline_conversion_upload_conversion_action_summary.conversion_action_id, offline_conversion_upload_conversion_action_summary.conversion_action_name, " +
+		"offline_conversion_upload_conversion_action_summary.status, offline_conversion_upload_conversion_action_summary.total_event_count, " +
+		"offline_conversion_upload_conversion_action_summary.successful_event_count, offline_conversion_upload_conversion_action_summary.pending_event_count, " +
+		"offline_conversion_upload_conversion_action_summary.last_upload_date_time, offline_conversion_upload_conversion_action_summary.alerts, " +
+		"offline_conversion_upload_conversion_action_summary.daily_summaries"
+)
+
+// manageConversions is the read-only conversion diagnostics tool.
+func manageConversions(ctx context.Context, s *Server, a Args) (string, error) {
+	action := a.Str("action")
+	if err := validateOption("action", action, "list_actions", "get_stats", "upload_summary"); err != nil {
+		return "", err
+	}
+	cid, err := s.customerID(a)
+	if err != nil {
+		return "", err
+	}
+	limit, err := limitArg(a, 200)
+	if err != nil {
+		return "", err
+	}
+	var query string
+	switch action {
+	case "list_actions":
+		query, err = listActionsQuery(a, limit)
+	case "get_stats":
+		query, err = conversionStatsQuery(a, cid, limit)
+	default:
+		query, err = uploadSummaryQuery(a, limit)
+	}
+	if err != nil {
+		return "", err
+	}
+	c, err := s.client()
+	if err != nil {
+		return "", err
+	}
+	resp, err := runQuery(ctx, c, cid, query, "", false)
+	if err != nil {
+		return "", err
+	}
+	out := rowsResult(resp, limit)
+	out["action"] = action
+	out["customer_id"] = cid
+	out["query"] = query
+	if out["row_count"] == limit {
+		out["limit_reached"] = true
+	}
+	return okTrimmed(out), nil
+}
+
+func listActionsQuery(a Args, limit int) (string, error) {
+	cond := "conversion_action.status != 'REMOVED'"
+	if a.Has("status") {
+		status := a.Str("status")
+		if err := validateOption("status", status, conversionStatuses...); err != nil {
+			return "", err
+		}
+		cond = "conversion_action.status = '" + status + "'"
+	}
+	return "SELECT " + conversionActionFields + " FROM conversion_action" + whereClause([]string{cond}) +
+		" ORDER BY conversion_action.id LIMIT " + strconv.Itoa(limit), nil
+}
+
+func conversionStatsQuery(a Args, cid string, limit int) (string, error) {
+	level := a.StrOr("level", "campaign")
+	if err := validateOption("level", level, "customer", "campaign", "ad_group"); err != nil {
+		return "", err
+	}
+	spec := levels[level]
+	if a.Has("campaign_id") && !spec.campaignID || a.Has("ad_group_id") && !spec.adGroupID {
+		return "", errorf("campaign_id/ad_group_id filters are not available at level %s.", level)
+	}
+	date, err := dateCondition(a)
+	if err != nil {
+		return "", err
+	}
+	conds := []string{date}
+	for _, f := range [][2]string{{"campaign_id", "campaign.id"}, {"ad_group_id", "ad_group.id"}} {
+		id, err := idArg(a, f[0])
+		if err != nil {
+			return "", err
+		}
+		if id != "" {
+			conds = append(conds, f[1]+" = "+id)
+		}
+	}
+	id, err := idArg(a, "conversion_action_id")
+	if err != nil {
+		return "", err
+	}
+	if id != "" {
+		conds = append(conds, "segments.conversion_action = '"+resourceName(cid, "conversionActions", id)+"'")
+	}
+	fields := spec.fields + ", segments.conversion_action, segments.conversion_action_name"
+	order := "metrics.conversions DESC"
+	if a.True("segment_by_date") {
+		fields += ", segments.date"
+		order = "segments.date, " + order
+	}
+	return "SELECT " + fields + ", " + conversionStatsMetrics + " FROM " + spec.from + whereClause(conds) +
+		" ORDER BY " + order + " LIMIT " + strconv.Itoa(limit), nil
+}
+
+// uploadSummaryQuery reads the customer-level upload summary, or the
+// per-conversion-action one when conversion_action_id is given.
+func uploadSummaryQuery(a Args, limit int) (string, error) {
+	id, err := idArg(a, "conversion_action_id")
+	if err != nil {
+		return "", err
+	}
+	if id == "" {
+		return "SELECT " + uploadClientFields + " FROM offline_conversion_upload_client_summary LIMIT " + strconv.Itoa(limit), nil
+	}
+	return "SELECT " + uploadActionFields + " FROM offline_conversion_upload_conversion_action_summary" +
+		" WHERE offline_conversion_upload_conversion_action_summary.conversion_action_id = " + id + " LIMIT " + strconv.Itoa(limit), nil
 }

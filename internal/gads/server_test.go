@@ -10,7 +10,7 @@ import (
 )
 
 // wantToolCount is the total number of tools; update it when adding a tool.
-const wantToolCount = 22
+const wantToolCount = 23
 
 func toolNames(t *testing.T, cfg Config) []string {
 	t.Helper()
