@@ -1,0 +1,154 @@
+[
+ {
+  "name": "list_campaigns",
+  "description": "List campaigns with status, channel type, bidding strategy type, start/end, EU political advertising declaration and the budget (amount, delivery method). Money is in account currency units (budget amount, cpcBid). REMOVED rows are hidden unless status=REMOVED.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "customer_id": {
+     "type": "string",
+     "description": "10-digit Google Ads customer id (dashes allowed). Defaults to GOOGLE_ADS_CUSTOMER_ID."
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "ENABLED",
+      "PAUSED",
+      "REMOVED"
+     ],
+     "description": "Only this status. Without it REMOVED rows are hidden."
+    },
+    "campaign_id": {
+     "type": "string",
+     "description": "Only this campaign id (digits)."
+    },
+    "limit": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 10000,
+     "default": 100,
+     "description": "Maximum rows to return."
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_ad_groups",
+  "description": "List ad groups with status, type, default CPC bid and parent campaign. Money is in account currency units (budget amount, cpcBid). REMOVED rows are hidden unless status=REMOVED.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "customer_id": {
+     "type": "string",
+     "description": "10-digit Google Ads customer id (dashes allowed). Defaults to GOOGLE_ADS_CUSTOMER_ID."
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "ENABLED",
+      "PAUSED",
+      "REMOVED"
+     ],
+     "description": "Only this status. Without it REMOVED rows are hidden."
+    },
+    "campaign_id": {
+     "type": "string",
+     "description": "Only this campaign id (digits)."
+    },
+    "ad_group_id": {
+     "type": "string",
+     "description": "Only this ad group id (digits)."
+    },
+    "limit": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 10000,
+     "default": 100,
+     "description": "Maximum rows to return."
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_ads",
+  "description": "List ads with status, policy approval status, final URLs and responsive search ad headlines/descriptions/paths. Money is in account currency units (budget amount, cpcBid). REMOVED rows are hidden unless status=REMOVED.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "customer_id": {
+     "type": "string",
+     "description": "10-digit Google Ads customer id (dashes allowed). Defaults to GOOGLE_ADS_CUSTOMER_ID."
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "ENABLED",
+      "PAUSED",
+      "REMOVED"
+     ],
+     "description": "Only this status. Without it REMOVED rows are hidden."
+    },
+    "campaign_id": {
+     "type": "string",
+     "description": "Only this campaign id (digits)."
+    },
+    "ad_group_id": {
+     "type": "string",
+     "description": "Only this ad group id (digits)."
+    },
+    "limit": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 10000,
+     "default": 100,
+     "description": "Maximum rows to return."
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "list_keywords",
+  "description": "List ad group keywords (text, match type, status, CPC bid, quality score, negative flag). Money is in account currency units (budget amount, cpcBid). REMOVED rows are hidden unless status=REMOVED.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "customer_id": {
+     "type": "string",
+     "description": "10-digit Google Ads customer id (dashes allowed). Defaults to GOOGLE_ADS_CUSTOMER_ID."
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "ENABLED",
+      "PAUSED",
+      "REMOVED"
+     ],
+     "description": "Only this status. Without it REMOVED rows are hidden."
+    },
+    "campaign_id": {
+     "type": "string",
+     "description": "Only this campaign id (digits)."
+    },
+    "ad_group_id": {
+     "type": "string",
+     "description": "Only this ad group id (digits)."
+    },
+    "negative": {
+     "type": "boolean",
+     "description": "true: only negative keywords, false: only positive. Omit for both."
+    },
+    "limit": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 10000,
+     "default": 100,
+     "description": "Maximum rows to return."
+    }
+   },
+   "additionalProperties": false
+  }
+ }
+]

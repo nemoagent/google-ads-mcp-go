@@ -1,0 +1,131 @@
+[
+ {
+  "name": "get_performance",
+  "description": "Performance report at customer, campaign, ad group, ad or keyword level: impressions, clicks, ctr, averageCpc, cost, conversions, conversionsValue. Cost and averageCpc are in account currency units (converted from micros). Sorted by cost, highest first. Default range LAST_30_DAYS.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "customer_id": {
+     "type": "string",
+     "description": "10-digit Google Ads customer id (dashes allowed). Defaults to GOOGLE_ADS_CUSTOMER_ID."
+    },
+    "level": {
+     "type": "string",
+     "enum": [
+      "customer",
+      "campaign",
+      "ad_group",
+      "ad",
+      "keyword"
+     ],
+     "default": "campaign",
+     "description": "Entity level of the report."
+    },
+    "date_range": {
+     "type": "string",
+     "enum": [
+      "TODAY",
+      "YESTERDAY",
+      "LAST_7_DAYS",
+      "LAST_14_DAYS",
+      "LAST_30_DAYS",
+      "LAST_BUSINESS_WEEK",
+      "THIS_WEEK_SUN_TODAY",
+      "THIS_WEEK_MON_TODAY",
+      "LAST_WEEK_SUN_SAT",
+      "LAST_WEEK_MON_SUN",
+      "THIS_MONTH",
+      "LAST_MONTH"
+     ],
+     "default": "LAST_30_DAYS",
+     "description": "Date range preset. Not combinable with start_date/end_date."
+    },
+    "start_date": {
+     "type": "string",
+     "description": "Start date YYYY-MM-DD (account time zone). Requires end_date."
+    },
+    "end_date": {
+     "type": "string",
+     "description": "End date YYYY-MM-DD, inclusive. Requires start_date."
+    },
+    "segment_by_date": {
+     "type": "boolean",
+     "default": false,
+     "description": "One row per entity per day (adds segments.date)."
+    },
+    "campaign_id": {
+     "type": "string",
+     "description": "Only this campaign id (digits)."
+    },
+    "ad_group_id": {
+     "type": "string",
+     "description": "Only this ad group id (digits). Not available at customer/campaign level."
+    },
+    "limit": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 10000,
+     "default": 200,
+     "description": "Maximum rows to return."
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_search_terms",
+  "description": "Search terms report (search_term_view): the queries that triggered ads, with match type, targeting status and metrics (cost in account currency units). Sorted by impressions. Default range LAST_30_DAYS.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "customer_id": {
+     "type": "string",
+     "description": "10-digit Google Ads customer id (dashes allowed). Defaults to GOOGLE_ADS_CUSTOMER_ID."
+    },
+    "date_range": {
+     "type": "string",
+     "enum": [
+      "TODAY",
+      "YESTERDAY",
+      "LAST_7_DAYS",
+      "LAST_14_DAYS",
+      "LAST_30_DAYS",
+      "LAST_BUSINESS_WEEK",
+      "THIS_WEEK_SUN_TODAY",
+      "THIS_WEEK_MON_TODAY",
+      "LAST_WEEK_SUN_SAT",
+      "LAST_WEEK_MON_SUN",
+      "THIS_MONTH",
+      "LAST_MONTH"
+     ],
+     "default": "LAST_30_DAYS",
+     "description": "Date range preset. Not combinable with start_date/end_date."
+    },
+    "start_date": {
+     "type": "string",
+     "description": "Start date YYYY-MM-DD (account time zone). Requires end_date."
+    },
+    "end_date": {
+     "type": "string",
+     "description": "End date YYYY-MM-DD, inclusive. Requires start_date."
+    },
+    "campaign_id": {
+     "type": "string",
+     "description": "Only this campaign id (digits)."
+    },
+    "ad_group_id": {
+     "type": "string",
+     "description": "Only this ad group id (digits)."
+    },
+    "limit": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 10000,
+     "default": 100,
+     "description": "Maximum rows to return."
+    }
+   },
+   "additionalProperties": false
+  }
+ }
+]

@@ -1,0 +1,25 @@
+[
+ {
+  "name": "list_accessible_customers",
+  "description": "List the customer ids these credentials can access directly (not the whole manager tree; to list the accounts under a manager use `search` on customer_client). Needs no customer_id. Use this first to verify the credentials work.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "get_customer",
+  "description": "Get basic info of one account: descriptive name, currency code, time zone, status, whether it is a manager or test account, auto-tagging. Money you read and write is in this currency.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "customer_id": {
+     "type": "string",
+     "description": "10-digit Google Ads customer id (dashes allowed). Defaults to GOOGLE_ADS_CUSTOMER_ID."
+    }
+   },
+   "additionalProperties": false
+  }
+ }
+]

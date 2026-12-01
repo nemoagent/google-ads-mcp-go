@@ -1,0 +1,67 @@
+[
+ {
+  "name": "search",
+  "description": "Run a read-only GAQL query (must start with SELECT) via googleAds:search. Rows come back as the API sends them (camelCase; money still in micros, e.g. metrics.costMicros). The API pages in fixed blocks of 10,000 rows: at most max_rows are returned, and next_page_token (same query + page_token) is only given when the whole page was returned. Use get_fields to look up valid GAQL fields.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "customer_id": {
+     "type": "string",
+     "description": "10-digit Google Ads customer id (dashes allowed). Defaults to GOOGLE_ADS_CUSTOMER_ID."
+    },
+    "query": {
+     "type": "string",
+     "description": "GAQL, e.g. SELECT campaign.id, campaign.name FROM campaign WHERE campaign.status = 'ENABLED' LIMIT 50"
+    },
+    "max_rows": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 10000,
+     "default": 200,
+     "description": "Row cap for the response."
+    },
+    "page_token": {
+     "type": "string",
+     "description": "next_page_token of the previous call for the same query."
+    },
+    "include_summary_row": {
+     "type": "boolean",
+     "default": false,
+     "description": "Also return the summary row (totals) when the query supports it."
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "query"
+   ]
+  }
+ },
+ {
+  "name": "get_fields",
+  "description": "Look up GAQL fields (googleAdsFields:search): name, category, selectable, filterable, sortable, selectable_with, data_type, is_repeated. Pass resource (a name prefix such as campaign, ad_group_ad, metrics, segments) or a raw metadata query (GAQL without FROM). Needs no customer_id.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "resource": {
+     "type": "string",
+     "description": "Field name prefix, e.g. campaign or ad_group_ad.ad. Returns every field starting with it."
+    },
+    "query": {
+     "type": "string",
+     "description": "Raw metadata query, e.g. SELECT name, category WHERE name LIKE 'metrics.%' AND selectable = true. Alternative to resource."
+    },
+    "page_size": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 1000,
+     "default": 100
+    },
+    "page_token": {
+     "type": "string",
+     "description": "next_page_token of the previous call."
+    }
+   },
+   "additionalProperties": false
+  }
+ }
+]
